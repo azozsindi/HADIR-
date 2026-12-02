@@ -1,16 +1,15 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, Lock, RotateCcw, Shield, User } from 'lucide-react';
+import { Eye, EyeOff, Lock, Shield, User } from 'lucide-react';
 import { useHadir } from '../context/HadirContext';
 import { BrandMark } from '../components/BrandMark';
 
 export function LoginPage() {
-  const { login, hasRegisteredAccount, resetLocalAccount } = useHadir();
+  const { login, hasRegisteredAccount } = useHadir();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [confirmResetAccount, setConfirmResetAccount] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,18 +20,6 @@ export function LoginPage() {
     if (!result.ok) {
       setError(result.error ?? 'تعذر تسجيل الدخول.');
     }
-  };
-
-  const handleResetAccount = () => {
-    if (!confirmResetAccount) {
-      setConfirmResetAccount(true);
-      return;
-    }
-    resetLocalAccount();
-    setUsername('');
-    setPassword('');
-    setError(null);
-    setConfirmResetAccount(false);
   };
 
   return (
@@ -140,24 +127,6 @@ export function LoginPage() {
                 </button>
               </form>
             </div>
-
-            {hasRegisteredAccount && (
-              <div className="pt-5 mt-5 border-t border-[#1E222B] flex items-center justify-between gap-3">
-                <span className="text-xs text-[#8B93A1]">تغيير بيانات الحساب المحفوظ؟</span>
-                <button
-                  type="button"
-                  onClick={handleResetAccount}
-                  className={`min-h-[36px] px-2.5 rounded text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-                    confirmResetAccount
-                      ? 'text-red-300 bg-red-950/50 border border-red-700/60'
-                      : 'text-[#9CA3AF] hover:text-white'
-                  }`}
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>{confirmResetAccount ? 'تأكيد إعادة التهيئة' : 'إعادة تهيئة الحساب'}</span>
-                </button>
-              </div>
-            )}
           </section>
 
           {/* System Capabilities Overview */}
