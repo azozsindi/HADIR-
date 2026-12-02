@@ -237,63 +237,60 @@ export function SecurityScannerPage({
   const recentScans = logs.slice(0, 6);
 
   const scannerBody = (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto space-y-4 sm:space-y-6">
       {/* Unified QR Scan Counter Panel */}
-      <section className="bg-[#121418] border border-[#242832] rounded-lg p-5 space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <section className="bg-[#121418] border border-[#242832] rounded-xl sm:rounded-lg p-4 sm:p-5 space-y-4 sm:space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs text-[#8B93A1]">رمز QR واحد موحد · {gateName}</p>
-            <h1 className="text-lg sm:text-xl font-bold text-white truncate mt-0.5">
+            <h1 className="text-base sm:text-xl font-bold text-white truncate mt-0.5">
               {event.name}
             </h1>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setShowQrPreview((prev) => !prev)}
-              className="h-9 px-3 rounded-md bg-[#1A1D24] hover:bg-[#232833] border border-[#2E3440] text-xs font-medium text-[#E5E7EB] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              className="min-h-[42px] px-3 rounded-lg bg-[#1A1D24] hover:bg-[#232833] active:scale-[0.98] border border-[#2E3440] text-xs font-medium text-[#E5E7EB] inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap"
             >
               {showQrPreview ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-              <span>{showQrPreview ? 'إخفاء الـ QR' : 'عرض الـ QR الموحد'}</span>
+              <span>{showQrPreview ? 'إخفاء الـ QR' : 'عرض الـ QR'}</span>
             </button>
 
             <button
               type="button"
               onClick={handleZeroReset}
-              className={`h-9 px-3 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+              className={`min-h-[42px] px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] whitespace-nowrap ${
                 confirmZeroReset
                   ? 'bg-red-600/20 border border-red-500/70 text-red-200 hover:bg-red-600/30'
                   : 'border border-[#2C313C] text-[#9CA3AF] hover:text-white hover:bg-[#1A1D24]'
               }`}
               title="تصفير العداد للبدء من الصفر عند تجربة المسح المتكرر"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{confirmZeroReset ? 'تأكيد التصفير إلى 0' : 'ابدأ العداد من 0'}</span>
+              <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+              <span>{confirmZeroReset ? 'تأكيد التصفير' : 'ابدأ من 0'}</span>
             </button>
           </div>
         </div>
 
-        {/* 3-Column Live Scan Counter Readout */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[#22262F]">
-          <div className="space-y-1">
-            <p className="text-xs text-[#8B93A1]">عدد مرات مسحك للـ QR (الآن)</p>
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-bold font-mono tabular-nums text-emerald-400">
-                {sessionScanCount}
-              </span>
-              <span className="text-xs text-[#9CA3AF]">مرة في هذه الجلسة</span>
-            </div>
-            <p className="text-xs text-[#8B93A1] font-mono tabular-nums">
-              إجمالي مسحات حسابك: {myTotalScans}
+        {/* 3-Column Compact Live Scan Counter Readout (always 3-col so mobile sees all stats at once) */}
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-4 border-t border-[#22262F] text-center sm:text-right">
+          <div className="space-y-0.5 sm:space-y-1">
+            <p className="text-[11px] sm:text-xs text-[#8B93A1]">مسحاتك الآن</p>
+            <p className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-emerald-400">
+              {sessionScanCount}
+            </p>
+            <p className="hidden sm:block text-xs text-[#8B93A1] font-mono tabular-nums">
+              إجمالي حسابك: {myTotalScans}
             </p>
           </div>
 
-          <div className="space-y-1 sm:border-r sm:border-[#22262F] sm:pr-4">
-            <p className="text-xs text-[#8B93A1]">إجمالي مرات مسح هذا الـ QR</p>
-            <div className="flex items-baseline gap-1.5 font-mono tabular-nums">
+          <div className="space-y-0.5 sm:space-y-1 border-r border-[#22262F] pr-2 sm:pr-4">
+            <p className="text-[11px] sm:text-xs text-[#8B93A1]">إجمالي الـ QR</p>
+            <div className="flex items-baseline justify-center sm:justify-start gap-1 font-mono tabular-nums">
               <span
-                className={`text-3xl font-bold ${
+                className={`text-2xl sm:text-3xl font-bold ${
                   metrics.isFull
                     ? 'text-red-500'
                     : metrics.isAtWarning
@@ -303,17 +300,16 @@ export function SecurityScannerPage({
               >
                 {totalQrScans}
               </span>
-              <span className="text-base text-[#646C7A]">/</span>
-              <span className="text-lg font-semibold text-[#9CA3AF]">{metrics.maxCapacity}</span>
+              <span className="text-xs sm:text-base text-[#646C7A]">/{metrics.maxCapacity}</span>
             </div>
-            <p className="text-xs text-[#8B93A1]">كل مسحة مؤكدة = شخص واحد</p>
+            <p className="hidden sm:block text-xs text-[#8B93A1]">كل مسحة مؤكدة = 1 شخص</p>
           </div>
 
-          <div className="space-y-1 sm:border-r sm:border-[#22262F] sm:pr-4">
-            <p className="text-xs text-[#8B93A1]">المتبقي من الطاقة الاستيعابية</p>
-            <div className="flex items-baseline gap-2 font-mono tabular-nums">
+          <div className="space-y-0.5 sm:space-y-1 border-r border-[#22262F] pr-2 sm:pr-4">
+            <p className="text-[11px] sm:text-xs text-[#8B93A1]">المتبقي</p>
+            <div className="flex items-baseline justify-center sm:justify-start gap-1 font-mono tabular-nums">
               <span
-                className={`text-3xl font-bold ${
+                className={`text-2xl sm:text-3xl font-bold ${
                   metrics.isFull
                     ? 'text-red-500'
                     : metrics.isAtWarning
@@ -323,41 +319,38 @@ export function SecurityScannerPage({
               >
                 {metrics.remainingCapacity}
               </span>
-              <span className="text-xs text-[#9CA3AF]">({metrics.occupancyPercent}%)</span>
+              <span className="hidden sm:inline text-xs text-[#9CA3AF]">
+                ({metrics.occupancyPercent}%)
+              </span>
             </div>
-            <p className="text-xs text-[#8B93A1]">
-              {metrics.isFull
-                ? 'القاعة ممتلئة بالكامل'
-                : metrics.isAtWarning
-                  ? 'تحذير: تجاوز 90%'
-                  : 'الدخول متاح'}
+            <p className="text-[11px] sm:text-xs text-[#8B93A1] font-mono tabular-nums">
+              {metrics.occupancyPercent}%
             </p>
           </div>
         </div>
 
         {/* Optional Inline Unified QR Preview */}
         {showQrPreview && (
-          <div className="pt-4 border-t border-[#22262F] flex flex-col sm:flex-row items-center gap-5">
-            <div className="p-3 bg-white rounded-md shrink-0">
+          <div className="pt-4 border-t border-[#22262F] flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
+            <div className="p-3 bg-white rounded-lg shrink-0">
               {qrPreviewUrl ? (
                 <img
                   src={qrPreviewUrl}
                   alt="رمز QR الموحد للمناسبة"
-                  className="w-36 h-36 object-contain"
+                  className="w-40 h-40 sm:w-36 sm:h-36 object-contain"
                 />
               ) : (
-                <div className="w-36 h-36 flex items-center justify-center text-xs text-neutral-600">
+                <div className="w-40 h-40 sm:w-36 sm:h-36 flex items-center justify-center text-xs text-neutral-600">
                   جاري التحميل...
                 </div>
               )}
             </div>
-            <div className="space-y-1.5 text-center sm:text-right">
-              <p className="text-sm font-semibold text-white">هذا هو رمز الـ QR الموحد الوحيد للمناسبة</p>
+            <div className="space-y-1.5 text-center sm:text-right min-w-0 w-full">
+              <p className="text-sm font-semibold text-white">رمز الـ QR الموحد الوحيد للمناسبة</p>
               <p className="text-xs text-[#9CA3AF] leading-relaxed">
-                في كل مرة تقوم بمسح هذا الرمز وتأكيد الدخول، يزيد العداد أعلاه بمقدار (+1) ويُسجَّل
-                في سجل المسحات فوراً.
+                في كل مرة تمسح هذا الرمز وتؤكد الدخول، يزيد العداد بمقدار (+1) ويُسجَّل فوراً.
               </p>
-              <p className="font-mono text-xs text-[#D1D5DB] pt-1" dir="ltr">
+              <p className="font-mono text-xs text-[#D1D5DB] pt-1 truncate" dir="ltr">
                 {event.unifiedQrCode}
               </p>
             </div>
@@ -389,19 +382,19 @@ export function SecurityScannerPage({
       </section>
 
       {/* Scanner Viewport Panel */}
-      <section className="bg-[#121418] border border-[#242832] rounded-lg overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#22262F] flex flex-wrap items-center justify-between gap-3">
+      <section className="bg-[#121418] border border-[#242832] rounded-xl sm:rounded-lg overflow-hidden">
+        <div className="px-4 sm:px-5 py-4 border-b border-[#22262F] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-white">ماسح رمز الدعوة الموحد (QR)</h2>
             <p className="text-xs text-[#8B93A1] mt-0.5">
-              امسح نفس الرمز الموحد مع كل ضيف لتسجيل المسحة وتحديث عداد المسحات مباشرة
+              امسح نفس الرمز الموحد مع كل ضيف لتسجيل المسحة وتحديث العداد
             </p>
           </div>
 
           <button
             type="button"
             onClick={scannerActive ? stopScanner : startScanner}
-            className={`h-11 px-5 rounded-md font-semibold text-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
+            className={`w-full sm:w-auto min-h-[48px] sm:min-h-[44px] px-5 rounded-lg font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98] whitespace-nowrap shrink-0 ${
               scannerActive
                 ? 'bg-[#1F242E] hover:bg-[#2A303D] border border-[#353C4B] text-white'
                 : metrics.isFull
@@ -423,9 +416,9 @@ export function SecurityScannerPage({
           </button>
         </div>
 
-        {/* Camera Display Area */}
-        <div className="p-5 space-y-4">
-          <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] rounded-lg bg-[#08090B] border border-[#252933] overflow-hidden flex items-center justify-center">
+        {/* Camera Display Area — Portrait Square on Mobile, Wide on Desktop */}
+        <div className="p-4 sm:p-5 space-y-4">
+          <div className="relative w-full aspect-square sm:aspect-[16/10] max-h-[380px] sm:max-h-none rounded-xl sm:rounded-lg bg-[#08090B] border border-[#252933] overflow-hidden flex items-center justify-center">
             <canvas ref={canvasRef} className="hidden" />
 
             <video
@@ -438,8 +431,8 @@ export function SecurityScannerPage({
             />
 
             {!scannerActive && (
-              <div className="text-center p-6 space-y-4 max-w-sm">
-                <div className="w-16 h-16 mx-auto rounded-lg bg-[#121418] border border-[#262B35] flex items-center justify-center">
+              <div className="text-center p-5 space-y-4 max-w-xs sm:max-w-sm">
+                <div className="w-16 h-16 mx-auto rounded-xl bg-[#121418] border border-[#262B35] flex items-center justify-center">
                   <QrCode className="w-8 h-8 text-[#8B93A1]" />
                 </div>
                 <div className="space-y-1.5">
@@ -451,7 +444,7 @@ export function SecurityScannerPage({
                 <button
                   type="button"
                   onClick={startScanner}
-                  className="h-11 px-6 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors whitespace-nowrap"
+                  className="w-full sm:w-auto min-h-[48px] px-6 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-sm font-semibold transition-all whitespace-nowrap"
                 >
                   تشغيل الماسح الآن
                 </button>
@@ -464,13 +457,13 @@ export function SecurityScannerPage({
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.03)_0%,rgba(8,9,11,0.92)_75%)]" />
                 )}
 
-                <div className="relative w-52 h-52 sm:w-60 sm:h-60">
+                <div className="relative w-48 h-48 sm:w-60 sm:h-60">
                   <span className="absolute top-0 right-0 w-7 h-7 border-t-2 border-r-2 border-emerald-400" />
                   <span className="absolute top-0 left-0 w-7 h-7 border-t-2 border-l-2 border-emerald-400" />
                   <span className="absolute bottom-0 right-0 w-7 h-7 border-b-2 border-r-2 border-emerald-400" />
                   <span className="absolute bottom-0 left-0 w-7 h-7 border-b-2 border-l-2 border-emerald-400" />
 
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4 gap-2">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3 gap-2">
                     <p className="text-xs font-medium text-white bg-black/75 px-3 py-1.5 rounded">
                       {cameraMode === 'live'
                         ? 'بانتظار قراءة رمز QR الموحد...'
@@ -487,7 +480,7 @@ export function SecurityScannerPage({
             {metrics.isFull && scannerActive && (
               <div className="absolute inset-x-0 bottom-0 p-3 bg-red-950/90 border-t border-red-600 text-center">
                 <p className="text-xs font-semibold text-red-100">
-                  تحذير أمني: القاعة وصلت إلى 100% — سيتم رفض أي محاولة تسجيل دخول جديدة
+                  تحذير أمني: القاعة وصلت إلى 100% — سيتم رفض أي محاولة دخول جديدة
                 </p>
               </div>
             )}
@@ -501,16 +494,16 @@ export function SecurityScannerPage({
             <div className="pt-3 border-t border-[#22262F] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#8B93A1]">
                 <span>تجربة مسح الرمز الموحد (يزيد العداد في كل تأكيد)</span>
-                <span className="font-mono text-[#9CA3AF]" dir="ltr">
+                <span className="font-mono text-[#9CA3AF] truncate max-w-full" dir="ltr">
                   {event.unifiedQrCode}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => handleDetectedToken(event.unifiedQrCode, false)}
-                  className="h-12 px-4 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                  className="min-h-[52px] px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap"
                 >
                   <QrCode className="w-4 h-4 shrink-0" />
                   <span>مسح QR الموحد (المسحة #{totalQrScans + 1})</span>
@@ -518,7 +511,7 @@ export function SecurityScannerPage({
                 <button
                   type="button"
                   onClick={() => handleDetectedToken('INVALID-QR-TOKEN-999', false)}
-                  className="h-12 px-4 rounded-md bg-[#1A1D24] hover:bg-[#232833] border border-[#2F3542] text-[#E5E7EB] font-medium text-sm inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                  className="min-h-[48px] px-4 rounded-lg bg-[#1A1D24] hover:bg-[#232833] active:scale-[0.98] border border-[#2F3542] text-[#E5E7EB] font-medium text-sm inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap"
                 >
                   <ShieldAlert className="w-4 h-4 text-red-400 shrink-0" />
                   <span>محاكاة رمز غير صالح</span>
@@ -532,7 +525,7 @@ export function SecurityScannerPage({
       {/* Operation Outcome Display */}
       <section
         aria-live="polite"
-        className={`rounded-lg border p-5 ${
+        className={`rounded-xl sm:rounded-lg border p-4 sm:p-5 ${
           !lastResult
             ? 'bg-[#121418] border-[#242832]'
             : lastResult.success
@@ -543,22 +536,22 @@ export function SecurityScannerPage({
         }`}
       >
         {!lastResult ? (
-          <div className="flex items-center justify-between gap-4 text-sm text-[#8B93A1]">
-            <span>عند كل مسح للرمز الموحد وتأكيده، ستظهر النتيجة والعدد المحدّث هنا فوراً.</span>
-            <span className="font-mono text-xs tabular-nums">المسحات: {totalQrScans}</span>
+          <div className="flex items-center justify-between gap-3 text-xs sm:text-sm text-[#8B93A1]">
+            <span>عند كل مسح وتأكيد، ستظهر النتيجة والعدد المحدّث هنا فوراً.</span>
+            <span className="font-mono text-xs tabular-nums shrink-0">المسحات: {totalQrScans}</span>
           </div>
         ) : (
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3 min-w-0">
               {lastResult.success ? (
-                <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-400 shrink-0 mt-0.5" />
               ) : lastResult.code === 'CANCELLED' ? (
-                <XCircle className="w-6 h-6 text-[#9CA3AF] shrink-0 mt-0.5" />
+                <XCircle className="w-5 h-5 sm:w-6 sm:h-6 text-[#9CA3AF] shrink-0 mt-0.5" />
               ) : (
-                <AlertOctagon className="w-6 h-6 text-red-400 shrink-0 mt-0.5" />
+                <AlertOctagon className="w-5 h-5 sm:w-6 sm:h-6 text-red-400 shrink-0 mt-0.5" />
               )}
 
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0">
                 <p
                   className={`text-sm font-bold ${
                     lastResult.success
@@ -569,25 +562,27 @@ export function SecurityScannerPage({
                   }`}
                 >
                   {lastResult.success
-                    ? `تم تسجيل المسحة رقم #${totalQrScans} بنجاح (مسحاتك الآن: ${sessionScanCount})`
+                    ? `تم تسجيل المسحة #${totalQrScans} (مسحاتك الآن: ${sessionScanCount})`
                     : lastResult.code === 'CAPACITY_FULL'
                       ? 'عملية مرفوضة — القاعة ممتلئة 100%'
                       : lastResult.code === 'INVALID_QR'
                         ? 'رمز غير معتمد'
                         : 'تم إلغاء العملية'}
                 </p>
-                <p className="text-sm text-[#D1D5DB]">{lastResult.message}</p>
+                <p className="text-xs sm:text-sm text-[#D1D5DB] leading-relaxed">
+                  {lastResult.message}
+                </p>
                 {lastResult.entry && (
                   <p className="text-xs font-mono tabular-nums text-emerald-300/90 pt-1">
-                    رقم العملية: {lastResult.entry.operationNumber} · إجمالي مسح الـ QR:{' '}
-                    {totalQrScans} / {metrics.maxCapacity}
+                    {lastResult.entry.operationNumber} · إجمالي الـ QR: {totalQrScans} /{' '}
+                    {metrics.maxCapacity}
                   </p>
                 )}
               </div>
             </div>
 
             {lastResultTime && (
-              <span className="text-xs font-mono tabular-nums text-[#8B93A1] shrink-0">
+              <span className="text-[11px] sm:text-xs font-mono tabular-nums text-[#8B93A1] shrink-0">
                 {formatArabicTime(lastResultTime)}
               </span>
             )}
@@ -596,7 +591,7 @@ export function SecurityScannerPage({
       </section>
 
       {/* Live Scan History for this Single Unified QR */}
-      <section className="bg-[#121418] border border-[#242832] rounded-lg p-5 space-y-3">
+      <section className="bg-[#121418] border border-[#242832] rounded-xl sm:rounded-lg p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-sm font-semibold text-white">آخر مرات مسح رمز QR الموحد</h2>
           <span className="text-xs font-mono tabular-nums text-[#8B93A1]">
@@ -615,13 +610,13 @@ export function SecurityScannerPage({
               return (
                 <div
                   key={entry.id}
-                  className="py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm"
+                  className="py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="font-mono tabular-nums font-bold text-emerald-400">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="font-mono tabular-nums font-bold text-emerald-400 shrink-0">
                       #{scanIndex}
                     </span>
-                    <span className="font-mono tabular-nums text-white">
+                    <span className="font-mono tabular-nums text-white shrink-0">
                       {entry.operationNumber}
                     </span>
                     <span className="text-[#4B5262]" aria-hidden="true">

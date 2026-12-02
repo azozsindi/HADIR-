@@ -37,28 +37,33 @@ export function ConfirmCheckInModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-checkin-title"
     >
-      <div className="w-full max-w-md rounded-lg bg-[#121418] border border-[#2C313C] overflow-hidden">
+      <div className="w-full sm:max-w-md max-h-[92dvh] overflow-y-auto rounded-t-2xl sm:rounded-lg bg-[#121418] border-t sm:border border-[#2C313C] pb-safe">
+        {/* Mobile Sheet Grab Handle */}
+        <div className="sm:hidden flex justify-center pt-3 pb-1" aria-hidden="true">
+          <div className="w-10 h-1 rounded-full bg-[#323846]" />
+        </div>
+
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#22262F]">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[#22262F]">
+          <div className="flex items-center gap-2.5 min-w-0">
             {isBlockedFull ? (
               <AlertOctagon className="w-5 h-5 text-red-500 shrink-0" />
             ) : (
               <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0" />
             )}
-            <h2 id="confirm-checkin-title" className="text-base font-semibold text-white">
+            <h2 id="confirm-checkin-title" className="text-base font-semibold text-white truncate">
               {isBlockedFull ? 'تعذر الدخول — القاعة مكتملة' : 'تأكيد تسجيل دخول شخص واحد'}
             </h2>
           </div>
           <button
             type="button"
             onClick={onCancel}
-            className="w-9 h-9 rounded-md flex items-center justify-center text-[#9CA3AF] hover:text-white hover:bg-[#1B1F27] transition-colors"
+            className="min-w-[44px] min-h-[44px] -ml-2 rounded-md flex items-center justify-center text-[#9CA3AF] hover:text-white hover:bg-[#1B1F27] transition-colors shrink-0"
             aria-label="إغلاق نافذة التأكيد"
           >
             <X className="w-5 h-5" />
@@ -66,7 +71,7 @@ export function ConfirmCheckInModal({
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-5">
+        <div className="p-5 sm:p-6 space-y-5">
           {isBlockedFull ? (
             <div className="p-4 rounded-md bg-red-950/50 border border-red-700/70 space-y-2">
               <p className="text-sm font-semibold text-red-200">
@@ -84,7 +89,7 @@ export function ConfirmCheckInModal({
                   <UserPlus className="w-5 h-5 shrink-0" />
                   <span>تم قراءة رمز QR الموحد</span>
                 </div>
-                <span className="font-mono tabular-nums text-xs text-white">
+                <span className="font-mono tabular-nums text-xs text-white shrink-0">
                   المسحة رقم #{nextQrScanNumber}
                 </span>
               </div>
@@ -120,7 +125,7 @@ export function ConfirmCheckInModal({
                 </div>
                 <div className="py-3 flex items-center justify-between gap-4">
                   <span className="text-[#8B93A1]">الرمز المقروء</span>
-                  <span className="font-mono text-xs text-[#9CA3AF] truncate max-w-[190px]" dir="ltr">
+                  <span className="font-mono text-xs text-[#9CA3AF] truncate max-w-[175px]" dir="ltr">
                     {scannedToken}
                   </span>
                 </div>
@@ -145,22 +150,22 @@ export function ConfirmCheckInModal({
             </div>
           )}
 
-          {/* Actions */}
+          {/* Thumb-Friendly Actions */}
           <div className="grid grid-cols-2 gap-3 pt-1">
             {!isBlockedFull ? (
               <>
                 <button
                   type="button"
                   onClick={onConfirm}
-                  className="h-12 px-4 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                  className="min-h-[52px] px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-base sm:text-sm inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap"
                 >
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <CheckCircle2 className="w-5 h-5 sm:w-4 sm:h-4 shrink-0" />
                   <span>تأكيد الدخول</span>
                 </button>
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="h-12 px-4 rounded-md bg-[#1A1D24] hover:bg-[#232730] border border-[#2D323E] text-[#E5E7EB] font-medium text-sm transition-colors whitespace-nowrap"
+                  className="min-h-[52px] px-4 rounded-lg bg-[#1A1D24] hover:bg-[#232730] active:scale-[0.98] border border-[#2D323E] text-[#E5E7EB] font-medium text-base sm:text-sm transition-all whitespace-nowrap"
                 >
                   إلغاء
                 </button>
@@ -169,7 +174,7 @@ export function ConfirmCheckInModal({
               <button
                 type="button"
                 onClick={onCancel}
-                className="col-span-2 h-12 px-4 rounded-md bg-red-600 hover:bg-red-500 text-white font-semibold text-sm transition-colors whitespace-nowrap"
+                className="col-span-2 min-h-[52px] px-4 rounded-lg bg-red-600 hover:bg-red-500 active:scale-[0.98] text-white font-semibold text-base sm:text-sm transition-all whitespace-nowrap"
               >
                 إغلاق والعودة للماسح
               </button>

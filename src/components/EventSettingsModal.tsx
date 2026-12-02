@@ -62,14 +62,18 @@ export function EventSettingsModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="event-settings-title"
     >
-      <div className="w-full max-w-xl rounded-lg bg-[#121418] border border-[#2A2F3A] overflow-hidden">
+      <div className="w-full sm:max-w-xl max-h-[92dvh] overflow-y-auto rounded-t-2xl sm:rounded-lg bg-[#121418] border-t sm:border border-[#2A2F3A] pb-safe">
+        <div className="sm:hidden flex justify-center pt-3 pb-1" aria-hidden="true">
+          <div className="w-10 h-1 rounded-full bg-[#323846]" />
+        </div>
+
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#22262F]">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-[#22262F]">
           <div>
             <h2 id="event-settings-title" className="text-lg font-semibold text-white">
               إدارة بيانات المناسبة
@@ -81,7 +85,7 @@ export function EventSettingsModal() {
           <button
             type="button"
             onClick={closeEventModal}
-            className="w-10 h-10 rounded-md flex items-center justify-center text-[#9CA3AF] hover:text-white hover:bg-[#1B1F27] transition-colors"
+            className="min-w-[44px] min-h-[44px] -ml-2 rounded-md flex items-center justify-center text-[#9CA3AF] hover:text-white hover:bg-[#1B1F27] transition-colors shrink-0"
             aria-label="إغلاق نافذة إدارة المناسبة"
           >
             <X className="w-5 h-5" />
@@ -89,7 +93,7 @@ export function EventSettingsModal() {
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 sm:space-y-5">
           {error && (
             <div className="p-3.5 rounded-md bg-red-950/50 border border-red-800/70 text-sm text-red-200">
               {error}
@@ -105,7 +109,7 @@ export function EventSettingsModal() {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-sm focus:border-red-500 focus:outline-none"
+              className="w-full h-12 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-base sm:text-sm focus:border-red-500 focus:outline-none"
               required
             />
           </div>
@@ -119,7 +123,7 @@ export function EventSettingsModal() {
               type="text"
               value={venue}
               onChange={(e) => setVenue(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-sm focus:border-red-500 focus:outline-none"
+              className="w-full h-12 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-base sm:text-sm focus:border-red-500 focus:outline-none"
               required
             />
           </div>
@@ -134,7 +138,7 @@ export function EventSettingsModal() {
                 type="text"
                 value={dateLabel}
                 onChange={(e) => setDateLabel(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-sm focus:border-red-500 focus:outline-none"
+                className="w-full h-12 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-base sm:text-sm focus:border-red-500 focus:outline-none"
               />
             </div>
 
@@ -147,7 +151,7 @@ export function EventSettingsModal() {
                 type="text"
                 value={timeWindow}
                 onChange={(e) => setTimeWindow(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-sm focus:border-red-500 focus:outline-none"
+                className="w-full h-12 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-base sm:text-sm focus:border-red-500 focus:outline-none"
               />
             </div>
           </div>
@@ -164,12 +168,13 @@ export function EventSettingsModal() {
             <input
               id="evt-max"
               type="number"
+              inputMode="numeric"
               min={Math.max(1, metrics.currentAttendance)}
               max={100000}
               step={1}
               value={maxCapacityStr}
               onChange={(e) => setMaxCapacityStr(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white font-mono tabular-nums text-base focus:border-red-500 focus:outline-none"
+              className="w-full h-12 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white font-mono tabular-nums text-base focus:border-red-500 focus:outline-none"
               required
             />
             <p className="text-xs text-[#8B93A1]">
@@ -177,11 +182,11 @@ export function EventSettingsModal() {
             </p>
           </div>
 
-          <div className="pt-4 border-t border-[#22262F] flex flex-wrap items-center justify-between gap-3">
+          <div className="pt-4 border-t border-[#22262F] flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
             <button
               type="button"
               onClick={handleReset}
-              className={`h-10 px-4 rounded-md text-xs font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
+              className={`min-h-[44px] px-4 rounded-md text-xs font-medium inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
                 confirmReset
                   ? 'bg-red-600/20 text-red-300 border border-red-600/60 hover:bg-red-600/30'
                   : 'text-[#9CA3AF] hover:text-white border border-[#2A2F3A] hover:bg-[#1B1F27]'
@@ -191,17 +196,17 @@ export function EventSettingsModal() {
               <span>{confirmReset ? 'اضغط مجدداً لتأكيد إعادة التعيين' : 'إعادة تعيين البيانات التجريبية'}</span>
             </button>
 
-            <div className="flex items-center gap-3">
+            <div className="grid grid-cols-2 sm:flex items-center gap-3">
               <button
                 type="button"
                 onClick={closeEventModal}
-                className="h-10 px-4 rounded-md text-sm font-medium text-[#D1D5DB] border border-[#2A2F3A] hover:bg-[#1B1F27] transition-colors whitespace-nowrap shrink-0"
+                className="min-h-[48px] sm:min-h-[42px] px-4 rounded-md text-sm font-medium text-[#D1D5DB] border border-[#2A2F3A] hover:bg-[#1B1F27] transition-colors whitespace-nowrap shrink-0"
               >
                 إلغاء
               </button>
               <button
                 type="submit"
-                className="h-10 px-5 rounded-md text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                className="min-h-[48px] sm:min-h-[42px] px-5 rounded-md text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
               >
                 <Save className="w-4 h-4" />
                 <span>حفظ التعديلات</span>

@@ -1,14 +1,12 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ClipboardList,
   LayoutDashboard,
   LogOut,
-  Menu,
   Monitor,
   QrCode,
   ScanLine,
   SlidersHorizontal,
-  X,
 } from 'lucide-react';
 import type { ManagerView } from '../types';
 import { useHadir } from '../context/HadirContext';
@@ -18,12 +16,17 @@ interface ManagerLayoutProps {
   children: React.ReactNode;
 }
 
-const NAV_ITEMS: { id: ManagerView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'dashboard', label: 'لوحة التحكم', icon: LayoutDashboard },
-  { id: 'security-scanner', label: 'ماسح QR الموحد', icon: ScanLine },
-  { id: 'qr-invite', label: 'رمز الدعوة QR', icon: QrCode },
-  { id: 'security-monitor', label: 'شاشة المراقبة', icon: Monitor },
-  { id: 'attendance-log', label: 'سجل الحضور', icon: ClipboardList },
+const NAV_ITEMS: {
+  id: ManagerView;
+  label: string;
+  mobileLabel: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: 'dashboard', label: 'لوحة التحكم', mobileLabel: 'الرئيسية', icon: LayoutDashboard },
+  { id: 'security-scanner', label: 'ماسح QR الموحد', mobileLabel: 'الماسح', icon: ScanLine },
+  { id: 'qr-invite', label: 'رمز الدعوة QR', mobileLabel: 'رمز QR', icon: QrCode },
+  { id: 'security-monitor', label: 'شاشة المراقبة', mobileLabel: 'المراقبة', icon: Monitor },
+  { id: 'attendance-log', label: 'سجل الحضور', mobileLabel: 'السجل', icon: ClipboardList },
 ];
 
 const VIEW_TITLES: Record<ManagerView, string> = {
@@ -44,63 +47,63 @@ export function ManagerLayout({ children }: ManagerLayoutProps) {
     openEventModal,
     logout,
   } = useHadir();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const handleNavClick = (view: ManagerView) => {
-    setActiveManagerView(view);
-    setMobileMenuOpen(false);
-  };
 
   return (
-    <div className="min-h-screen bg-[#0A0B0D] text-[#F1F3F5] flex flex-col lg:flex-row">
-      {/* Mobile Header */}
-      <header className="no-print lg:hidden sticky top-0 z-30 h-14 px-4 bg-[#101216] border-b border-[#22262F] flex items-center justify-between gap-4">
-        <BrandMark compact />
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-mono tabular-nums text-[#9CA3AF]">
+    <div className="min-h-[100dvh] bg-[#0A0B0D] text-[#F1F3F5] flex flex-col lg:flex-row">
+      {/* Compact Non-Sticky Mobile Header (keeps fixed surface under 10% of viewport height) */}
+      <header className="no-print lg:hidden pt-safe px-4 py-2.5 bg-[#101216] border-b border-[#22262F] flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <BrandMark compact />
+          <span className="text-[#3E4452]" aria-hidden="true">
+            ·
+          </span>
+          <span className="text-xs font-semibold text-[#D1D5DB] truncate">
+            {VIEW_TITLES[activeManagerView]}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1 shrink-0">
+          <span
+            className={`text-xs font-mono tabular-nums font-semibold ml-1.5 ${
+              metrics.isFull
+                ? 'text-red-400'
+                : metrics.isAtWarning
+                  ? 'text-amber-400'
+                  : 'text-emerald-400'
+            }`}
+          >
             {metrics.currentAttendance}/{metrics.maxCapacity}
           </span>
           <button
             type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            className="w-10 h-10 rounded-md flex items-center justify-center text-[#E5E7EB] hover:bg-[#1B1F27] transition-colors"
-            aria-label="فتح القائمة الجانبية"
+            onClick={openEventModal}
+            className="min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center text-[#D1D5DB] hover:text-white hover:bg-[#1B1F27] active:bg-[#232833] transition-colors"
+            aria-label="إدارة المناسبة"
+            title="إدارة المناسبة"
           >
-            <Menu className="w-5 h-5" />
+            <SlidersHorizontal className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={logout}
+            className="min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center text-[#D1D5DB] hover:text-white hover:bg-[#1B1F27] active:bg-[#232833] transition-colors"
+            aria-label="تسجيل الخروج"
+            title="تسجيل الخروج"
+          >
+            <LogOut className="w-5 h-5" />
           </button>
         </div>
       </header>
 
-      {/* Mobile Drawer Backdrop */}
-      {mobileMenuOpen && (
-        <div
-          className="no-print fixed inset-0 z-40 bg-black/75 lg:hidden"
-          onClick={() => setMobileMenuOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Persistent Desktop Sidebar / Slide-in Mobile Drawer */}
+      {/* Persistent Desktop Sidebar */}
       <aside
-        className={`no-print fixed lg:sticky top-0 right-0 z-50 lg:z-20 h-screen w-[264px] shrink-0 bg-[#101216] border-l border-[#22262F] flex flex-col transition-transform duration-200 ease-out ${
-          mobileMenuOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'
-        }`}
-        aria-label="التنقل الرئيسي للمدير"
+        className="no-print hidden lg:flex sticky top-0 right-0 z-20 h-screen w-[264px] shrink-0 bg-[#101216] border-l border-[#22262F] flex-col"
+        aria-label="التنقل الرئيسي"
       >
-        {/* Sidebar Brand */}
         <div className="h-16 px-5 border-b border-[#22262F] flex items-center justify-between">
           <BrandMark />
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(false)}
-            className="lg:hidden w-9 h-9 rounded-md flex items-center justify-center text-[#9CA3AF] hover:text-white hover:bg-[#1B1F27]"
-            aria-label="إغلاق القائمة"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </div>
 
-        {/* Navigation Links */}
         <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -109,7 +112,7 @@ export function ManagerLayout({ children }: ManagerLayoutProps) {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleNavClick(item.id)}
+                onClick={() => setActiveManagerView(item.id)}
                 className={`w-full h-11 px-3.5 rounded-md flex items-center gap-3 text-sm font-medium transition-colors whitespace-nowrap ${
                   isActive
                     ? 'bg-[#1B1F28] text-white border border-[#2D3340]'
@@ -127,10 +130,7 @@ export function ManagerLayout({ children }: ManagerLayoutProps) {
           <div className="pt-4 mt-4 border-t border-[#1E222B]">
             <button
               type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                openEventModal();
-              }}
+              onClick={openEventModal}
               className="w-full h-11 px-3.5 rounded-md flex items-center gap-3 text-sm font-medium text-[#D1D5DB] hover:text-white hover:bg-[#161920] transition-colors whitespace-nowrap"
             >
               <SlidersHorizontal className="w-4 h-4 shrink-0 text-[#7A8291]" />
@@ -139,7 +139,6 @@ export function ManagerLayout({ children }: ManagerLayoutProps) {
           </div>
         </nav>
 
-        {/* Sidebar Footer: Account & Demo Phase Notice */}
         <div className="p-4 border-t border-[#22262F] space-y-4">
           <div className="space-y-1 text-xs">
             <p className="font-medium text-white truncate">{currentUser?.fullName}</p>
@@ -191,11 +190,42 @@ export function ManagerLayout({ children }: ManagerLayoutProps) {
           </div>
         </header>
 
-        {/* Page Viewport */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1360px] w-full mx-auto">
+        {/* Page Viewport — Extra bottom padding on mobile for Fixed Bottom Tab Bar */}
+        <main className="flex-1 px-4 pt-4 pb-24 sm:px-6 sm:pt-6 lg:p-8 max-w-[1360px] w-full mx-auto">
           {children}
         </main>
       </div>
+
+      {/* Fixed Mobile Thumb-Zone Bottom Tab Bar */}
+      <nav
+        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#101216]/95 backdrop-blur-md border-t border-[#242832] pb-safe"
+        aria-label="التنقل السفلي للجوال"
+      >
+        <div className="grid grid-cols-5 h-16">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeManagerView === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveManagerView(item.id)}
+                className={`min-h-[48px] flex flex-col items-center justify-center gap-1 transition-colors active:scale-95 ${
+                  isActive ? 'text-white' : 'text-[#8B93A1] hover:text-[#D1D5DB]'
+                }`}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                <Icon
+                  className={`w-5 h-5 shrink-0 ${isActive ? 'text-red-500' : 'text-current'}`}
+                />
+                <span className="text-[11px] font-medium leading-none whitespace-nowrap">
+                  {item.mobileLabel}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

@@ -152,21 +152,21 @@ export function QrInvitePage() {
   return (
     <div className="space-y-6">
       {/* Page Action Header (Hidden during print) */}
-      <section className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-white">صفحة رمز الدعوة الموحد (QR)</h1>
-          <p className="text-sm text-[#9CA3AF]">
+          <h1 className="text-xl sm:text-2xl font-bold text-white">صفحة رمز الدعوة الموحد (QR)</h1>
+          <p className="text-xs sm:text-sm text-[#9CA3AF]">
             رمز واحد معتمد لجميع المدعوين ولكافة بوابات الأمن في هذه المناسبة
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={handlePrint}
-            className="h-11 px-4 rounded-md bg-[#1A1D24] hover:bg-[#232833] border border-[#2E3440] text-sm font-medium text-white inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[48px] sm:min-h-[44px] px-4 rounded-lg bg-[#1A1D24] hover:bg-[#232833] active:scale-[0.98] border border-[#2E3440] text-sm font-medium text-white inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap shrink-0"
           >
-            <Printer className="w-4 h-4 text-[#9CA3AF]" />
+            <Printer className="w-4 h-4 text-[#9CA3AF] shrink-0" />
             <span>طباعة QR</span>
           </button>
 
@@ -174,57 +174,60 @@ export function QrInvitePage() {
             type="button"
             onClick={handleDownloadPng}
             disabled={!qrDataUrl || downloading}
-            className="h-11 px-5 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-sm font-semibold text-white inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[48px] sm:min-h-[44px] px-5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] disabled:opacity-50 text-sm font-semibold text-white inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap shrink-0"
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-4 h-4 shrink-0" />
             <span>{downloading ? 'جاري التجهيز...' : 'تنزيل QR'}</span>
           </button>
         </div>
       </section>
 
       {/* Main Split: Printable QR Pass + Usage Specifications */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         {/* Printable Unified QR Invitation Card */}
-        <section className="lg:col-span-7 print-only-card bg-white text-[#090A0C] rounded-lg border border-[#2A2F3A] overflow-hidden">
+        <section className="lg:col-span-7 print-only-card bg-white text-[#090A0C] rounded-xl sm:rounded-lg border border-[#2A2F3A] overflow-hidden">
           {/* Card Header Band */}
-          <div className="bg-[#111318] text-white px-6 py-5 flex items-center justify-between gap-4">
+          <div className="bg-[#111318] text-white px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-4">
             <div className="flex items-baseline gap-2">
-              <span className="font-mono text-lg font-bold tracking-wider">HADIR</span>
+              <span className="font-mono text-base sm:text-lg font-bold tracking-wider">HADIR</span>
               <span className="text-[#555C6B]" aria-hidden="true">
                 |
               </span>
-              <span className="text-lg font-bold">حاضر</span>
+              <span className="text-base sm:text-lg font-bold">حاضر</span>
             </div>
             <span className="text-xs text-[#9CA3AF]">دعوة دخول موحدة</span>
           </div>
 
           {/* Card Content */}
-          <div className="p-6 sm:p-10 text-center space-y-6">
+          <div className="p-5 sm:p-10 text-center space-y-5 sm:space-y-6">
             <div className="space-y-1.5">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#090A0C]">{event.name}</h2>
-              <p className="text-sm text-[#4B5563]">
+              <h2 className="text-lg sm:text-2xl font-bold text-[#090A0C]">{event.name}</h2>
+              <p className="text-xs sm:text-sm text-[#4B5563]">
                 {event.venue} · {event.dateLabel}
               </p>
               <p className="text-xs text-[#6B7280]">{event.timeWindow}</p>
             </div>
 
             {/* Scannable QR Code Container */}
-            <div className="inline-flex flex-col items-center p-5 rounded-lg border-2 border-[#E5E7EB] bg-white">
+            <div className="inline-flex flex-col items-center p-4 sm:p-5 rounded-xl border-2 border-[#E5E7EB] bg-white max-w-full">
               {qrDataUrl ? (
                 <img
                   src={qrDataUrl}
                   alt={`رمز QR الموحد لمناسبة ${event.name}`}
-                  className="w-60 h-60 sm:w-72 sm:h-72 object-contain"
+                  className="w-52 h-52 sm:w-72 sm:h-72 max-w-full object-contain"
                 />
               ) : (
-                <div className="w-60 h-60 sm:w-72 sm:h-72 flex items-center justify-center bg-[#F3F4F6] text-xs text-[#6B7280]">
+                <div className="w-52 h-52 sm:w-72 sm:h-72 flex items-center justify-center bg-[#F3F4F6] text-xs text-[#6B7280]">
                   جاري توليد رمز QR...
                 </div>
               )}
             </div>
 
             <div className="space-y-2">
-              <p className="font-mono text-sm font-semibold tracking-wide text-[#111827]" dir="ltr">
+              <p
+                className="font-mono text-xs sm:text-sm font-semibold tracking-wide text-[#111827] break-all"
+                dir="ltr"
+              >
                 {event.unifiedQrCode}
               </p>
               <p className="text-xs text-[#4B5563] max-w-md mx-auto leading-relaxed">
@@ -235,10 +238,10 @@ export function QrInvitePage() {
           </div>
 
           {/* Print Footer */}
-          <div className="px-6 py-3.5 bg-[#F9FAFB] border-t border-[#E5E7EB] flex items-center justify-between text-xs text-[#6B7280]">
-            <span>نظام حاضر لإدارة دخول القاعات</span>
-            <span className="font-mono tabular-nums">
-              السعة المعتمدة: {metrics.maxCapacity} شخص
+          <div className="px-5 sm:px-6 py-3.5 bg-[#F9FAFB] border-t border-[#E5E7EB] flex items-center justify-between gap-2 text-xs text-[#6B7280]">
+            <span>نظام حاضر لإدارة الدخول</span>
+            <span className="font-mono tabular-nums shrink-0">
+              السعة: {metrics.maxCapacity} شخص
             </span>
           </div>
         </section>
