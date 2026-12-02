@@ -1,0 +1,6 @@
+{
+  "name": "HADIR | حاضر",
+  "description": "نظام احترافي لإدارة دخول المدعوين إلى القاعات والمناسبات باستخدام رمز QR موحد ومراقبة الطاقة الاستيعابية.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
