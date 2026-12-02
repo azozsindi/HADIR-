@@ -9,7 +9,7 @@ export function EventSettingsModal() {
     isEventModalOpen,
     closeEventModal,
     updateEventDetails,
-    resetDemoData,
+    clearLogsToZero,
   } = useHadir();
 
   const [name, setName] = useState(event.name);
@@ -51,12 +51,12 @@ export function EventSettingsModal() {
     closeEventModal();
   };
 
-  const handleReset = () => {
+  const handleClearLogs = () => {
     if (!confirmReset) {
       setConfirmReset(true);
       return;
     }
-    resetDemoData();
+    clearLogsToZero();
     closeEventModal();
   };
 
@@ -107,9 +107,10 @@ export function EventSettingsModal() {
             <input
               id="evt-name"
               type="text"
+              placeholder="مثال: حفل الافتتاح السنوي"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full h-12 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-base sm:text-sm focus:border-red-500 focus:outline-none"
+              className="w-full h-12 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-base sm:text-sm focus:border-red-500 focus:outline-none placeholder:text-[#555C6B]"
               required
             />
           </div>
@@ -121,9 +122,10 @@ export function EventSettingsModal() {
             <input
               id="evt-venue"
               type="text"
+              placeholder="مثال: القاعة الرئيسية"
               value={venue}
               onChange={(e) => setVenue(e.target.value)}
-              className="w-full h-12 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-base sm:text-sm focus:border-red-500 focus:outline-none"
+              className="w-full h-12 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-base sm:text-sm focus:border-red-500 focus:outline-none placeholder:text-[#555C6B]"
               required
             />
           </div>
@@ -136,9 +138,10 @@ export function EventSettingsModal() {
               <input
                 id="evt-date"
                 type="text"
+                placeholder="اختياري"
                 value={dateLabel}
                 onChange={(e) => setDateLabel(e.target.value)}
-                className="w-full h-12 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-base sm:text-sm focus:border-red-500 focus:outline-none"
+                className="w-full h-12 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-base sm:text-sm focus:border-red-500 focus:outline-none placeholder:text-[#555C6B]"
               />
             </div>
 
@@ -149,9 +152,10 @@ export function EventSettingsModal() {
               <input
                 id="evt-time"
                 type="text"
+                placeholder="اختياري"
                 value={timeWindow}
                 onChange={(e) => setTimeWindow(e.target.value)}
-                className="w-full h-12 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-base sm:text-sm focus:border-red-500 focus:outline-none"
+                className="w-full h-12 px-3.5 rounded-md bg-[#0A0B0D] border border-[#2C313C] text-white text-base sm:text-sm focus:border-red-500 focus:outline-none placeholder:text-[#555C6B]"
               />
             </div>
           </div>
@@ -185,7 +189,7 @@ export function EventSettingsModal() {
           <div className="pt-4 border-t border-[#22262F] flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
             <button
               type="button"
-              onClick={handleReset}
+              onClick={handleClearLogs}
               className={`min-h-[44px] px-4 rounded-md text-xs font-medium inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 ${
                 confirmReset
                   ? 'bg-red-600/20 text-red-300 border border-red-600/60 hover:bg-red-600/30'
@@ -193,7 +197,7 @@ export function EventSettingsModal() {
               }`}
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>{confirmReset ? 'اضغط مجدداً لتأكيد إعادة التعيين' : 'إعادة تعيين البيانات التجريبية'}</span>
+              <span>{confirmReset ? 'اضغط مجدداً لتأكيد تصفير السجل' : 'تصفير سجل الحضور (0)'}</span>
             </button>
 
             <div className="grid grid-cols-2 sm:flex items-center gap-3">

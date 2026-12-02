@@ -26,7 +26,7 @@ export interface EventConfig {
   unifiedQrCode: string;
   warningThresholdPercent: number; // Default 90
   alarmThresholdPercent: number; // Default 100
-  isDemoData: boolean;
+  isConfigured: boolean;
 }
 
 export interface AttendanceEntry {

@@ -88,13 +88,18 @@ export function QrInvitePage() {
       ctx.fillText('بطاقة رمز الدخول الموحد للمناسبة', canvas.width / 2, 128);
 
       // Event Title & Venue
+      const displayEventName = event.name || 'دعوة دخول موحدة';
+      const venueLine = [event.venue, event.dateLabel].filter(Boolean).join(' · ');
+
       ctx.fillStyle = '#090A0C';
       ctx.font = 'bold 34px "IBM Plex Sans Arabic", sans-serif';
-      ctx.fillText(event.name, canvas.width / 2, 245);
+      ctx.fillText(displayEventName, canvas.width / 2, 245);
 
-      ctx.fillStyle = '#4B5563';
-      ctx.font = '24px "IBM Plex Sans Arabic", sans-serif';
-      ctx.fillText(`${event.venue} · ${event.dateLabel}`, canvas.width / 2, 295);
+      if (venueLine) {
+        ctx.fillStyle = '#4B5563';
+        ctx.font = '24px "IBM Plex Sans Arabic", sans-serif';
+        ctx.fillText(venueLine, canvas.width / 2, 295);
+      }
 
       // QR Frame
       const qrImage = new Image();
@@ -121,7 +126,7 @@ export function QrInvitePage() {
       ctx.fillStyle = '#4B5563';
       ctx.font = '22px "IBM Plex Sans Arabic", sans-serif';
       ctx.fillText(
-        'يُبرز هذا الرمز لموظف الأمن عند البوابة لتسجيل دخول شخص واحد في كل عملية',
+        'يُبرز هذا الرمز عند بوابة الدخول لتسجيل دخول شخص واحد في كل عملية',
         canvas.width / 2,
         1095
       );
@@ -156,7 +161,7 @@ export function QrInvitePage() {
         <div className="space-y-1">
           <h1 className="text-xl sm:text-2xl font-bold text-white">صفحة رمز الدعوة الموحد (QR)</h1>
           <p className="text-xs sm:text-sm text-[#9CA3AF]">
-            رمز واحد معتمد لجميع المدعوين ولكافة بوابات الأمن في هذه المناسبة
+            رمز واحد معتمد لجميع المدعوين ولكافة بوابات الدخول في هذه المناسبة
           </p>
         </div>
 
@@ -201,11 +206,15 @@ export function QrInvitePage() {
           {/* Card Content */}
           <div className="p-5 sm:p-10 text-center space-y-5 sm:space-y-6">
             <div className="space-y-1.5">
-              <h2 className="text-lg sm:text-2xl font-bold text-[#090A0C]">{event.name}</h2>
-              <p className="text-xs sm:text-sm text-[#4B5563]">
-                {event.venue} · {event.dateLabel}
-              </p>
-              <p className="text-xs text-[#6B7280]">{event.timeWindow}</p>
+              <h2 className="text-lg sm:text-2xl font-bold text-[#090A0C]">
+                {event.name || 'رمز الدخول الموحد'}
+              </h2>
+              {(event.venue || event.dateLabel) && (
+                <p className="text-xs sm:text-sm text-[#4B5563]">
+                  {[event.venue, event.dateLabel].filter(Boolean).join(' · ')}
+                </p>
+              )}
+              {event.timeWindow && <p className="text-xs text-[#6B7280]">{event.timeWindow}</p>}
             </div>
 
             {/* Scannable QR Code Container */}

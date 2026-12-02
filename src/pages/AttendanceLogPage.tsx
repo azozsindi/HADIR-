@@ -195,9 +195,15 @@ export function AttendanceLogPage() {
       <section className="bg-[#121418] border border-[#242832] rounded-xl sm:rounded-lg overflow-hidden">
         {filteredLogs.length === 0 ? (
           <div className="p-10 sm:p-12 text-center space-y-3">
-            <p className="text-sm font-medium text-white">لا توجد سجلات مطابقة لمعايير البحث</p>
+            <p className="text-sm font-medium text-white">
+              {logs.length === 0
+                ? 'لا توجد عمليات دخول مسجلة حتى الآن'
+                : 'لا توجد سجلات مطابقة لمعايير البحث'}
+            </p>
             <p className="text-xs text-[#8B93A1]">
-              جرّب تغيير كلمة البحث أو إعادة تعيين الفلاتر.
+              {logs.length === 0
+                ? 'سيظهر هنا كل دخول مؤكد تلقائياً فور مسح رمز QR الموحد.'
+                : 'جرّب تغيير كلمة البحث أو إعادة تعيين الفلاتر.'}
             </p>
             {hasActiveFilters && (
               <button

@@ -212,10 +212,10 @@ export function SecurityMonitorPage({ onBack, backLabel }: SecurityMonitorPagePr
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 sm:pb-5">
             <div className="space-y-1 min-w-0">
-              <p className="text-xs text-[#9CA3AF] truncate">
-                {event.venue} · بيانات تجريبية
-              </p>
-              <h1 className="text-lg sm:text-2xl font-bold text-white">{event.name}</h1>
+              {event.venue && <p className="text-xs text-[#9CA3AF] truncate">{event.venue}</p>}
+              <h1 className="text-lg sm:text-2xl font-bold text-white">
+                {event.name || 'شاشة مراقبة القاعة'}
+              </h1>
             </div>
 
             <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold shrink-0">

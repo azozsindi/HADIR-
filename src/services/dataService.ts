@@ -5,24 +5,72 @@ import type {
   OccupancyMetrics,
   UserAccount,
 } from '../types';
-import { DEMO_ACCOUNTS, INITIAL_DEMO_EVENT, buildInitialDemoLogs } from './demoSeed';
 
 /**
- * HADIR Data Service Interface
+ * HADIR Data & Local Storage Service
  * -------------------------------------------------------------------
- * Architecture designed for Phase 2 Firebase migration:
- * - authenticate() -> Replace with Firebase Authentication (signInWithEmailAndPassword)
- * - getEventConfig() / updateEventConfig() -> Firestore `events/{eventId}` document
- * - getAttendanceLogs() -> Firestore `events/{eventId}/attendanceLogs` onSnapshot listener
- * - confirmSingleEntry() -> Cloud Function / Firestore runTransaction ensuring atomic
- *   capacity check (`currentAttendance < maxCapacity`) before incrementing by 1.
+ * Clean, zero-demo-data implementation using browser storage until
+ * Firebase Authentication, Firestore, and Cloud Functions are wired
+ * in the next phase.
  */
+
+const STORAGE_KEYS = {
+  account: 'hadir_single_account_v1',
+  event: 'hadir_event_config_v1',
+  logs: 'hadir_attendance_logs_v1',
+};
+
+interface StoredAccountRecord {
+  account: UserAccount;
+  passwordHash: string;
+}
+
+function generateUnifiedToken(): string {
+  const randomPart = Math.random().toString(36).substring(2, 8).toUpperCase();
+  const year = new Date().getFullYear();
+  return `HADIR-${year}-${randomPart}`;
+}
+
+export function createEmptyEventConfig(): EventConfig {
+  return {
+    id: `evt_${Date.now()}`,
+    name: '',
+    venue: '',
+    dateLabel: '',
+    timeWindow: '',
+    maxCapacity: 100,
+    unifiedQrCode: generateUnifiedToken(),
+    warningThresholdPercent: 90,
+    alarmThresholdPercent: 100,
+    isConfigured: false,
+  };
+}
+
+async function hashPassword(rawPassword: string): Promise<string> {
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    const encoded = new TextEncoder().encode(`hadir_salt::${rawPassword}`);
+    const digest = await crypto.subtle.digest('SHA-256', encoded);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+  // Fallback deterministic encoding if subtle crypto is unavailable
+  return btoa(unescape(encodeURIComponent(`hadir_salt::${rawPassword}`)));
+}
+
 export interface HadirDataService {
-  authenticate(username: string, password: string): Promise<UserAccount | null>;
-  loadInitialState(): {
+  hasRegisteredAccount(): boolean;
+  authenticateOrSetup(
+    username: string,
+    password: string
+  ): Promise<{ ok: boolean; user?: UserAccount; error?: string }>;
+  clearRegisteredAccount(): void;
+  loadPersistedState(): {
     event: EventConfig;
     logs: AttendanceEntry[];
   };
+  saveEventConfig(event: EventConfig): void;
+  saveAttendanceLogs(logs: AttendanceEntry[]): void;
   validateUnifiedQr(scannedValue: string, event: EventConfig): boolean;
   computeMetrics(event: EventConfig, logs: AttendanceEntry[]): OccupancyMetrics;
   createConfirmedEntry(params: {
@@ -33,28 +81,113 @@ export interface HadirDataService {
   }): CheckInAttemptResult;
 }
 
-class DemoHadirDataService implements HadirDataService {
-  async authenticate(username: string, password: string): Promise<UserAccount | null> {
-    const normalizedUser = username.trim().toLowerCase();
-    const normalizedPass = password.trim();
-
-    if (!normalizedUser || !normalizedPass) {
+class LocalHadirDataService implements HadirDataService {
+  private readAccountRecord(): StoredAccountRecord | null {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.account);
+      if (!raw) return null;
+      return JSON.parse(raw) as StoredAccountRecord;
+    } catch {
       return null;
     }
-
-    const match = DEMO_ACCOUNTS.find(
-      (item) =>
-        item.account.username.toLowerCase() === normalizedUser &&
-        item.demoPasscode === normalizedPass
-    );
-
-    return match ? match.account : null;
   }
 
-  loadInitialState(): { event: EventConfig; logs: AttendanceEntry[] } {
-    const event: EventConfig = { ...INITIAL_DEMO_EVENT };
-    const logs = buildInitialDemoLogs(event.unifiedQrCode);
+  hasRegisteredAccount(): boolean {
+    return this.readAccountRecord() !== null;
+  }
+
+  async authenticateOrSetup(
+    username: string,
+    password: string
+  ): Promise<{ ok: boolean; user?: UserAccount; error?: string }> {
+    const cleanUser = username.trim();
+    const cleanPass = password.trim();
+
+    if (cleanUser.length < 2) {
+      return { ok: false, error: 'يرجى إدخال اسم مستخدم صالح (حرفان على الأقل).' };
+    }
+    if (cleanPass.length < 4) {
+      return { ok: false, error: 'يرجى إدخال كلمة مرور من 4 أحرف أو أرقام على الأقل.' };
+    }
+
+    const passwordHash = await hashPassword(cleanPass);
+    const existing = this.readAccountRecord();
+
+    // First-time setup: register this single unified account cleanly without any demo credentials
+    if (!existing) {
+      const newAccount: UserAccount = {
+        id: 'usr_owner_01',
+        username: cleanUser,
+        fullName: cleanUser,
+        role: 'manager',
+        roleLabel: 'حساب النظام الموحد',
+        gateName: 'بوابة الدخول',
+      };
+      try {
+        localStorage.setItem(
+          STORAGE_KEYS.account,
+          JSON.stringify({ account: newAccount, passwordHash } satisfies StoredAccountRecord)
+        );
+      } catch {
+        // Ignore quota/storage restrictions
+      }
+      return { ok: true, user: newAccount };
+    }
+
+    // Subsequent logins: verify strictly against the single registered account
+    if (
+      existing.account.username.toLowerCase() !== cleanUser.toLowerCase() ||
+      existing.passwordHash !== passwordHash
+    ) {
+      return { ok: false, error: 'اسم المستخدم أو كلمة المرور غير صحيحة.' };
+    }
+
+    return { ok: true, user: existing.account };
+  }
+
+  clearRegisteredAccount(): void {
+    try {
+      localStorage.removeItem(STORAGE_KEYS.account);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  loadPersistedState(): { event: EventConfig; logs: AttendanceEntry[] } {
+    let event: EventConfig = createEmptyEventConfig();
+    let logs: AttendanceEntry[] = [];
+
+    try {
+      const rawEvent = localStorage.getItem(STORAGE_KEYS.event);
+      if (rawEvent) {
+        event = JSON.parse(rawEvent) as EventConfig;
+      }
+      const rawLogs = localStorage.getItem(STORAGE_KEYS.logs);
+      if (rawLogs) {
+        logs = JSON.parse(rawLogs) as AttendanceEntry[];
+      }
+    } catch {
+      event = createEmptyEventConfig();
+      logs = [];
+    }
+
     return { event, logs };
+  }
+
+  saveEventConfig(event: EventConfig): void {
+    try {
+      localStorage.setItem(STORAGE_KEYS.event, JSON.stringify(event));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  saveAttendanceLogs(logs: AttendanceEntry[]): void {
+    try {
+      localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(logs));
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   validateUnifiedQr(scannedValue: string, event: EventConfig): boolean {
@@ -109,13 +242,14 @@ class DemoHadirDataService implements HadirDataService {
       };
     }
 
-    const nextSeq = 1001 + currentLogs.length;
+    const nextSeq = currentLogs.length + 1;
+    const padded = String(nextSeq).padStart(4, '0');
     const newEntry: AttendanceEntry = {
-      id: `demo_log_${nextSeq}_${Date.now()}`,
-      operationNumber: `HD-${nextSeq}`,
+      id: `log_${nextSeq}_${Date.now()}`,
+      operationNumber: `HD-${padded}`,
       officerId: officer.id,
       officerName: officer.fullName,
-      gateName: officer.gateName || 'بوابة التحكم الرئيسية',
+      gateName: officer.gateName || 'بوابة الدخول',
       timestamp: new Date().toISOString(),
       peopleCount: 1,
       qrTokenUsed: event.unifiedQrCode,
@@ -131,7 +265,7 @@ class DemoHadirDataService implements HadirDataService {
   }
 }
 
-export const hadirService: HadirDataService = new DemoHadirDataService();
+export const hadirService: HadirDataService = new LocalHadirDataService();
 
 export function formatArabicTime(isoString: string): string {
   const date = new Date(isoString);

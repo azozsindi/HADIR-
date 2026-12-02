@@ -142,9 +142,7 @@ export function ManagerLayout({ children }: ManagerLayoutProps) {
         <div className="p-4 border-t border-[#22262F] space-y-4">
           <div className="space-y-1 text-xs">
             <p className="font-medium text-white truncate">{currentUser?.fullName}</p>
-            <p className="text-[#8B93A1] truncate">
-              {currentUser?.roleLabel} · نسخة تجريبية
-            </p>
+            <p className="text-[#8B93A1] truncate">{currentUser?.roleLabel}</p>
           </div>
 
           <button
@@ -170,16 +168,17 @@ export function ManagerLayout({ children }: ManagerLayoutProps) {
             <span className="font-semibold text-white whitespace-nowrap shrink-0">
               {VIEW_TITLES[activeManagerView]}
             </span>
-            <span className="text-[#4B5262] mx-1" aria-hidden="true">
-              ·
-            </span>
-            <span className="text-[#9CA3AF] truncate">{event.name}</span>
+            {event.name && (
+              <>
+                <span className="text-[#4B5262] mx-1" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-[#9CA3AF] truncate">{event.name}</span>
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-4 shrink-0">
-            <span className="text-xs text-[#8B93A1] whitespace-nowrap">
-              المرحلة الأولى — بيانات تجريبية (قبل ربط Firebase)
-            </span>
             <button
               type="button"
               onClick={openEventModal}

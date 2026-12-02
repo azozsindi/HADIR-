@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type {
   AttendanceEntry,
   CheckInAttemptResult,
@@ -7,11 +7,12 @@ import type {
   OccupancyMetrics,
   UserAccount,
 } from '../types';
-import { hadirService } from '../services/dataService';
+import { createEmptyEventConfig, hadirService } from '../services/dataService';
 import { securityAudio } from '../services/alarmAudio';
 
 interface HadirContextValue {
   currentUser: UserAccount | null;
+  hasRegisteredAccount: boolean;
   activeManagerView: ManagerView;
   event: EventConfig;
   logs: AttendanceEntry[];
@@ -23,6 +24,7 @@ interface HadirContextValue {
   isEventModalOpen: boolean;
   login: (username: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   logout: () => void;
+  resetLocalAccount: () => void;
   setActiveManagerView: (view: ManagerView) => void;
   openEventModal: () => void;
   closeEventModal: () => void;
@@ -36,21 +38,33 @@ interface HadirContextValue {
   }) => { ok: boolean; error?: string };
   validateUnifiedQr: (scannedToken: string) => boolean;
   confirmSingleCheckIn: (scannedToken: string) => CheckInAttemptResult;
-  resetDemoData: () => void;
   clearLogsToZero: () => void;
+  resetAllEventData: () => void;
 }
 
 const HadirContext = createContext<HadirContextValue | null>(null);
 
 export function HadirProvider({ children }: { children: React.ReactNode }) {
-  const initialData = useMemo(() => hadirService.loadInitialState(), []);
+  const initialData = useMemo(() => hadirService.loadPersistedState(), []);
 
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
+  const [hasRegisteredAccount, setHasRegisteredAccount] = useState<boolean>(() =>
+    hadirService.hasRegisteredAccount()
+  );
   const [activeManagerView, setActiveManagerView] = useState<ManagerView>('dashboard');
   const [event, setEvent] = useState<EventConfig>(initialData.event);
   const [logs, setLogs] = useState<AttendanceEntry[]>(initialData.logs);
   const [sessionScanCount, setSessionScanCount] = useState<number>(0);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
+
+  // Persist user's real event config & confirmed attendance logs locally
+  useEffect(() => {
+    hadirService.saveEventConfig(event);
+  }, [event]);
+
+  useEffect(() => {
+    hadirService.saveAttendanceLogs(logs);
+  }, [logs]);
 
   const metrics = useMemo(
     () => hadirService.computeMetrics(event, logs),
@@ -67,18 +81,17 @@ export function HadirProvider({ children }: { children: React.ReactNode }) {
   const lastScanTimestamp = logs.length > 0 ? logs[0].timestamp : null;
 
   const login = useCallback(async (username: string, password: string) => {
-    const user = await hadirService.authenticate(username, password);
-    if (!user) {
+    const result = await hadirService.authenticateOrSetup(username, password);
+    if (!result.ok || !result.user) {
       return {
         ok: false,
-        error: 'اسم المستخدم أو كلمة المرور غير صحيحة. راجع بيانات الدخول التجريبية أدناه.',
+        error: result.error ?? 'اسم المستخدم أو كلمة المرور غير صحيحة.',
       };
     }
-    setCurrentUser(user);
+    setCurrentUser(result.user);
+    setHasRegisteredAccount(true);
     setSessionScanCount(0);
-    if (user.role === 'manager') {
-      setActiveManagerView('dashboard');
-    }
+    setActiveManagerView('dashboard');
     return { ok: true };
   }, []);
 
@@ -88,6 +101,14 @@ export function HadirProvider({ children }: { children: React.ReactNode }) {
     setSessionScanCount(0);
     setActiveManagerView('dashboard');
     setIsEventModalOpen(false);
+  }, []);
+
+  const resetLocalAccount = useCallback(() => {
+    securityAudio.stopAlarm();
+    hadirService.clearRegisteredAccount();
+    setCurrentUser(null);
+    setHasRegisteredAccount(false);
+    setSessionScanCount(0);
   }, []);
 
   const updateMaxCapacity = useCallback(
@@ -141,9 +162,10 @@ export function HadirProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         name: trimmedName,
         venue: trimmedVenue,
-        dateLabel: patch.dateLabel.trim() || prev.dateLabel,
-        timeWindow: patch.timeWindow.trim() || prev.timeWindow,
+        dateLabel: patch.dateLabel.trim(),
+        timeWindow: patch.timeWindow.trim(),
         maxCapacity: patch.maxCapacity,
+        isConfigured: true,
       }));
       return { ok: true };
     },
@@ -158,12 +180,12 @@ export function HadirProvider({ children }: { children: React.ReactNode }) {
   const confirmSingleCheckIn = useCallback(
     (scannedToken: string): CheckInAttemptResult => {
       const actingOfficer: UserAccount = currentUser ?? {
-        id: 'usr_sec_01',
-        username: 'security1',
-        fullName: 'فهد الدوسري',
-        role: 'security',
-        roleLabel: 'موظف أمن البوابة',
-        gateName: 'البوابة الرئيسية (أ)',
+        id: 'usr_owner_01',
+        username: 'admin',
+        fullName: 'حساب النظام',
+        role: 'manager',
+        roleLabel: 'حساب النظام الموحد',
+        gateName: 'بوابة الدخول',
       };
 
       const result = hadirService.createConfirmedEntry({
@@ -191,16 +213,15 @@ export function HadirProvider({ children }: { children: React.ReactNode }) {
     [currentUser, event, logs, metrics.currentAttendance]
   );
 
-  const resetDemoData = useCallback(() => {
+  const clearLogsToZero = useCallback(() => {
     securityAudio.stopAlarm();
-    const fresh = hadirService.loadInitialState();
-    setEvent(fresh.event);
-    setLogs(fresh.logs);
+    setLogs([]);
     setSessionScanCount(0);
   }, []);
 
-  const clearLogsToZero = useCallback(() => {
+  const resetAllEventData = useCallback(() => {
     securityAudio.stopAlarm();
+    setEvent(createEmptyEventConfig());
     setLogs([]);
     setSessionScanCount(0);
   }, []);
@@ -208,6 +229,7 @@ export function HadirProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<HadirContextValue>(
     () => ({
       currentUser,
+      hasRegisteredAccount,
       activeManagerView,
       event,
       logs,
@@ -219,6 +241,7 @@ export function HadirProvider({ children }: { children: React.ReactNode }) {
       isEventModalOpen,
       login,
       logout,
+      resetLocalAccount,
       setActiveManagerView,
       openEventModal: () => setIsEventModalOpen(true),
       closeEventModal: () => setIsEventModalOpen(false),
@@ -226,11 +249,12 @@ export function HadirProvider({ children }: { children: React.ReactNode }) {
       updateEventDetails,
       validateUnifiedQr,
       confirmSingleCheckIn,
-      resetDemoData,
       clearLogsToZero,
+      resetAllEventData,
     }),
     [
       currentUser,
+      hasRegisteredAccount,
       activeManagerView,
       event,
       logs,
@@ -242,12 +266,13 @@ export function HadirProvider({ children }: { children: React.ReactNode }) {
       isEventModalOpen,
       login,
       logout,
+      resetLocalAccount,
       updateMaxCapacity,
       updateEventDetails,
       validateUnifiedQr,
       confirmSingleCheckIn,
-      resetDemoData,
       clearLogsToZero,
+      resetAllEventData,
     ]
   );
 

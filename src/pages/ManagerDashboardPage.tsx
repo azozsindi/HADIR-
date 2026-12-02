@@ -23,13 +23,36 @@ export function ManagerDashboardPage() {
     setActiveManagerView,
     openEventModal,
     updateMaxCapacity,
+    updateEventDetails,
   } = useHadir();
 
   const [editingCapacity, setEditingCapacity] = useState(false);
   const [capacityDraft, setCapacityDraft] = useState(String(event.maxCapacity));
   const [capacityError, setCapacityError] = useState<string | null>(null);
 
+  // Quick setup form state when starting fresh with zero pre-filled data
+  const [setupName, setSetupName] = useState(event.name);
+  const [setupVenue, setSetupVenue] = useState(event.venue);
+  const [setupMax, setSetupMax] = useState(String(event.maxCapacity));
+  const [setupError, setSetupError] = useState<string | null>(null);
+
   const recentLogs = logs.slice(0, 8);
+
+  const handleQuickSetup = (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = updateEventDetails({
+      name: setupName,
+      venue: setupVenue,
+      dateLabel: '',
+      timeWindow: '',
+      maxCapacity: Number(setupMax),
+    });
+    if (!res.ok) {
+      setSetupError(res.error ?? 'تعذر حفظ بيانات المناسبة.');
+      return;
+    }
+    setSetupError(null);
+  };
 
   const startInlineEdit = () => {
     setCapacityDraft(String(event.maxCapacity));
@@ -69,14 +92,14 @@ export function ManagerDashboardPage() {
                 إنذار اكتمال الطاقة الاستيعابية (100%) — تم إيقاف تسجيل الدخول
               </p>
               <p className="text-xs text-red-200/90">
-                وصل عدد الحضور إلى الحد الأقصى ({metrics.maxCapacity} شخص). لن يتمكن موظفو الأمن من تأكيد عمليات دخول جديدة ما لم يتم رفع الحد الأقصى.
+                وصل عدد الحضور إلى الحد الأقصى ({metrics.maxCapacity} شخص). لن يتم قبول أي دخول جديد ما لم يتم رفع الحد الأقصى.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={openEventModal}
-            className="h-10 px-4 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[42px] px-4 rounded-md bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
           >
             تعديل الحد الأقصى
           </button>
@@ -102,57 +125,135 @@ export function ManagerDashboardPage() {
           <button
             type="button"
             onClick={() => setActiveManagerView('security-monitor')}
-            className="h-9 px-3.5 rounded-md border border-amber-500/60 text-amber-200 hover:bg-amber-900/40 text-xs font-medium transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[40px] px-3.5 rounded-md border border-amber-500/60 text-amber-200 hover:bg-amber-900/40 text-xs font-medium transition-colors whitespace-nowrap shrink-0"
           >
             فتح شاشة المراقبة
           </button>
         </div>
       )}
 
-      {/* Event Command Hero Panel */}
-      <section className="bg-[#121418] border border-[#242832] rounded-xl sm:rounded-lg p-4 sm:p-6 space-y-5 sm:space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 sm:gap-5">
-          <div className="space-y-1.5 sm:space-y-2 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#8B93A1]">
-              <span>المناسبة النشطة</span>
-              <span aria-hidden="true">·</span>
-              <span>بيانات تجريبية</span>
-              <span aria-hidden="true">·</span>
-              <span>{event.dateLabel}</span>
-            </div>
-            <h1 className="text-xl sm:text-3xl font-bold text-white tracking-tight">
-              {event.name}
-            </h1>
+      {/* First-Time Event Setup Form when no event details exist yet */}
+      {!event.isConfigured ? (
+        <section className="bg-[#121418] border border-[#242832] rounded-xl sm:rounded-lg p-5 sm:p-6 space-y-5">
+          <div className="space-y-1">
+            <h1 className="text-xl sm:text-2xl font-bold text-white">إعداد بيانات المناسبة</h1>
             <p className="text-xs sm:text-sm text-[#9CA3AF]">
-              {event.venue} · {event.timeWindow}
+              أدخل اسم مناسبتك والقاعة والحد الأقصى للحضور لبدء استخدام النظام ورمز QR الموحد.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={openEventModal}
-              className="min-h-[46px] px-3.5 sm:px-4 rounded-lg bg-[#1A1D24] hover:bg-[#232833] active:scale-[0.98] border border-[#2E3440] text-xs sm:text-sm font-medium text-white inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap shrink-0"
-            >
-              <SlidersHorizontal className="w-4 h-4 text-[#9CA3AF] shrink-0" />
-              <span>إدارة المناسبة</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveManagerView('qr-invite')}
-              className="min-h-[46px] px-3.5 sm:px-5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-xs sm:text-sm font-semibold text-white inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap shrink-0"
-            >
-              <QrCode className="w-4 h-4 shrink-0" />
-              <span>عرض QR الموحد</span>
-            </button>
-          </div>
-        </div>
+          {setupError && (
+            <div className="p-3 rounded-lg bg-red-950/50 border border-red-800/70 text-xs sm:text-sm text-red-200">
+              {setupError}
+            </div>
+          )}
 
-        {/* Occupancy Progress Section */}
-        <div className="pt-4 sm:pt-5 border-t border-[#22262F]">
-          <OccupancyBar metrics={metrics} />
-        </div>
-      </section>
+          <form onSubmit={handleQuickSetup} className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+            <div className="md:col-span-5 space-y-1.5">
+              <label htmlFor="quick-evt-name" className="block text-xs font-medium text-[#D1D5DB]">
+                اسم المناسبة
+              </label>
+              <input
+                id="quick-evt-name"
+                type="text"
+                placeholder="أدخل اسم المناسبة"
+                value={setupName}
+                onChange={(e) => setSetupName(e.target.value)}
+                className="w-full h-12 px-3.5 rounded-lg bg-[#0A0B0D] border border-[#2C313C] text-white text-base sm:text-sm focus:border-red-500 focus:outline-none placeholder:text-[#555C6B]"
+                required
+              />
+            </div>
+
+            <div className="md:col-span-3 space-y-1.5">
+              <label htmlFor="quick-evt-venue" className="block text-xs font-medium text-[#D1D5DB]">
+                القاعة / الموقع
+              </label>
+              <input
+                id="quick-evt-venue"
+                type="text"
+                placeholder="اسم القاعة"
+                value={setupVenue}
+                onChange={(e) => setSetupVenue(e.target.value)}
+                className="w-full h-12 px-3.5 rounded-lg bg-[#0A0B0D] border border-[#2C313C] text-white text-base sm:text-sm focus:border-red-500 focus:outline-none placeholder:text-[#555C6B]"
+                required
+              />
+            </div>
+
+            <div className="md:col-span-2 space-y-1.5">
+              <label htmlFor="quick-evt-max" className="block text-xs font-medium text-[#D1D5DB]">
+                الحد الأقصى
+              </label>
+              <input
+                id="quick-evt-max"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={100000}
+                value={setupMax}
+                onChange={(e) => setSetupMax(e.target.value)}
+                className="w-full h-12 px-3 rounded-lg bg-[#0A0B0D] border border-[#2C313C] text-white font-mono tabular-nums text-base sm:text-sm focus:border-red-500 focus:outline-none"
+                required
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <button
+                type="submit"
+                className="w-full min-h-[48px] px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-sm font-semibold transition-all whitespace-nowrap"
+              >
+                اعتماد وبدء
+              </button>
+            </div>
+          </form>
+
+          <div className="pt-4 border-t border-[#22262F]">
+            <OccupancyBar metrics={metrics} />
+          </div>
+        </section>
+      ) : (
+        /* Event Command Hero Panel */
+        <section className="bg-[#121418] border border-[#242832] rounded-xl sm:rounded-lg p-4 sm:p-6 space-y-5 sm:space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 sm:gap-5">
+            <div className="space-y-1.5 sm:space-y-2 min-w-0">
+              {(event.dateLabel || event.timeWindow) && (
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#8B93A1]">
+                  {event.dateLabel && <span>{event.dateLabel}</span>}
+                  {event.dateLabel && event.timeWindow && <span aria-hidden="true">·</span>}
+                  {event.timeWindow && <span>{event.timeWindow}</span>}
+                </div>
+              )}
+              <h1 className="text-xl sm:text-3xl font-bold text-white tracking-tight">
+                {event.name}
+              </h1>
+              {event.venue && <p className="text-xs sm:text-sm text-[#9CA3AF]">{event.venue}</p>}
+            </div>
+
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={openEventModal}
+                className="min-h-[46px] px-3.5 sm:px-4 rounded-lg bg-[#1A1D24] hover:bg-[#232833] active:scale-[0.98] border border-[#2E3440] text-xs sm:text-sm font-medium text-white inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap shrink-0"
+              >
+                <SlidersHorizontal className="w-4 h-4 text-[#9CA3AF] shrink-0" />
+                <span>إدارة المناسبة</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveManagerView('qr-invite')}
+                className="min-h-[46px] px-3.5 sm:px-5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-xs sm:text-sm font-semibold text-white inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap shrink-0"
+              >
+                <QrCode className="w-4 h-4 shrink-0" />
+                <span>عرض QR الموحد</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Occupancy Progress Section */}
+          <div className="pt-4 sm:pt-5 border-t border-[#22262F]">
+            <OccupancyBar metrics={metrics} />
+          </div>
+        </section>
+      )}
 
       {/* Primary KPI Grid (2 columns on phone, 4 columns on desktop) */}
       <section aria-label="إحصائيات القاعة" className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">

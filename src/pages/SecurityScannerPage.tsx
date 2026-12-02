@@ -13,7 +13,6 @@ import {
   Monitor,
   QrCode,
   RotateCcw,
-  ShieldAlert,
   XCircle,
 } from 'lucide-react';
 import { useHadir } from '../context/HadirContext';
@@ -174,7 +173,7 @@ export function SecurityScannerPage({
       } catch {
         setCameraMode('simulated');
         setCameraNotice(
-          'تعذر الوصول إلى الكاميرا الحقيقية في هذا المتصفح. تم تفعيل وضع الماسح التجريبي لاختبار قراءة QR الموحد.'
+          'تعذر الوصول إلى الكاميرا في هذا المتصفح. يمكنك استخدام خيار القراءة المباشرة لرمز QR أدناه.'
         );
         return;
       }
@@ -182,7 +181,7 @@ export function SecurityScannerPage({
 
     setCameraMode('simulated');
     setCameraNotice(
-      'الكاميرا غير متاحة على هذا الجهاز. يمكنك استخدام أزرار المحاكاة أدناه لتجربة عملية المسح والتأكيد.'
+      'الكاميرا غير متاحة على هذا الجهاز. يمكنك تسجيل قراءة الرمز الموحد مباشرة من الزر أدناه.'
     );
   };
 
@@ -215,7 +214,7 @@ export function SecurityScannerPage({
     setLastResult({
       success: false,
       code: 'CANCELLED',
-      message: 'تم إلغاء عملية الدخول من قبل موظف الأمن. لم يُحتسب أي شخص في العداد.',
+      message: 'تم إلغاء عملية الدخول. لم يُحتسب أي شخص في العداد.',
     });
     setLastResultTime(new Date().toISOString());
   };
@@ -232,8 +231,8 @@ export function SecurityScannerPage({
     setConfirmZeroReset(false);
   };
 
-  const officerName = currentUser?.fullName ?? 'موظف الأمن';
-  const gateName = currentUser?.gateName ?? 'البوابة الرئيسية (أ)';
+  const officerName = currentUser?.fullName ?? 'المشرف';
+  const gateName = currentUser?.gateName ?? 'بوابة الدخول';
   const recentScans = logs.slice(0, 6);
 
   const scannerBody = (
@@ -244,7 +243,7 @@ export function SecurityScannerPage({
           <div className="min-w-0">
             <p className="text-xs text-[#8B93A1]">رمز QR واحد موحد · {gateName}</p>
             <h1 className="text-base sm:text-xl font-bold text-white truncate mt-0.5">
-              {event.name}
+              {event.name || 'ماسح الدخول الموحد'}
             </h1>
           </div>
 
@@ -266,15 +265,15 @@ export function SecurityScannerPage({
                   ? 'bg-red-600/20 border border-red-500/70 text-red-200 hover:bg-red-600/30'
                   : 'border border-[#2C313C] text-[#9CA3AF] hover:text-white hover:bg-[#1A1D24]'
               }`}
-              title="تصفير العداد للبدء من الصفر عند تجربة المسح المتكرر"
+              title="تصفير العداد إلى 0"
             >
               <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-              <span>{confirmZeroReset ? 'تأكيد التصفير' : 'ابدأ من 0'}</span>
+              <span>{confirmZeroReset ? 'تأكيد التصفير' : 'تصفير العداد'}</span>
             </button>
           </div>
         </div>
 
-        {/* 3-Column Compact Live Scan Counter Readout (always 3-col so mobile sees all stats at once) */}
+        {/* 3-Column Compact Live Scan Counter Readout */}
         <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-4 border-t border-[#22262F] text-center sm:text-right">
           <div className="space-y-0.5 sm:space-y-1">
             <p className="text-[11px] sm:text-xs text-[#8B93A1]">مسحاتك الآن</p>
@@ -416,7 +415,7 @@ export function SecurityScannerPage({
           </button>
         </div>
 
-        {/* Camera Display Area — Portrait Square on Mobile, Wide on Desktop */}
+        {/* Camera Display Area */}
         <div className="p-4 sm:p-5 space-y-4">
           <div className="relative w-full aspect-square sm:aspect-[16/10] max-h-[380px] sm:max-h-none rounded-xl sm:rounded-lg bg-[#08090B] border border-[#252933] overflow-hidden flex items-center justify-center">
             <canvas ref={canvasRef} className="hidden" />
@@ -438,7 +437,7 @@ export function SecurityScannerPage({
                 <div className="space-y-1.5">
                   <p className="text-sm font-semibold text-white">الماسح متوقف حالياً</p>
                   <p className="text-xs text-[#8B93A1] leading-relaxed">
-                    اضغط «تشغيل الماسح» لقراءة رمز QR الموحد ومتابعة عدد مرات مسحه لحظياً.
+                    اضغط «تشغيل الماسح» لفتح الكاميرا وقراءة رمز QR الموحد.
                   </p>
                 </div>
                 <button
@@ -466,8 +465,8 @@ export function SecurityScannerPage({
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3 gap-2">
                     <p className="text-xs font-medium text-white bg-black/75 px-3 py-1.5 rounded">
                       {cameraMode === 'live'
-                        ? 'بانتظار قراءة رمز QR الموحد...'
-                        : 'وضع المسح التجريبي جاهز'}
+                        ? 'وجّه الكاميرا نحو رمز QR الموحد'
+                        : 'الكاميرا غير متاحة — استخدم القراءة المباشرة'}
                     </p>
                     <p className="text-[11px] font-mono tabular-nums text-emerald-300 bg-black/75 px-2.5 py-1 rounded">
                       تم المسح {totalQrScans} مرة
@@ -493,30 +492,20 @@ export function SecurityScannerPage({
           {scannerActive && (
             <div className="pt-3 border-t border-[#22262F] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#8B93A1]">
-                <span>تجربة مسح الرمز الموحد (يزيد العداد في كل تأكيد)</span>
+                <span>قراءة مباشرة لرمز QR الموحد (بديل عند عدم توفر الكاميرا)</span>
                 <span className="font-mono text-[#9CA3AF] truncate max-w-full" dir="ltr">
                   {event.unifiedQrCode}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-                <button
-                  type="button"
-                  onClick={() => handleDetectedToken(event.unifiedQrCode, false)}
-                  className="min-h-[52px] px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap"
-                >
-                  <QrCode className="w-4 h-4 shrink-0" />
-                  <span>مسح QR الموحد (المسحة #{totalQrScans + 1})</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDetectedToken('INVALID-QR-TOKEN-999', false)}
-                  className="min-h-[48px] px-4 rounded-lg bg-[#1A1D24] hover:bg-[#232833] active:scale-[0.98] border border-[#2F3542] text-[#E5E7EB] font-medium text-sm inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap"
-                >
-                  <ShieldAlert className="w-4 h-4 text-red-400 shrink-0" />
-                  <span>محاكاة رمز غير صالح</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => handleDetectedToken(event.unifiedQrCode, false)}
+                className="w-full min-h-[52px] px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap"
+              >
+                <QrCode className="w-4 h-4 shrink-0" />
+                <span>تسجيل قراءة QR الموحد (المسحة #{totalQrScans + 1})</span>
+              </button>
             </div>
           )}
         </div>
